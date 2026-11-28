@@ -57,8 +57,18 @@ export function formatEventDateTime(event: EventDates): string {
   return `${formatDate(start)} ${formatTime(start)} - ${formatTime(end)}`;
 }
 
+/** Wandelt die HTML-Beschreibung in Text um. Absätze, Zeilenumbrüche und Listen bleiben erhalten. */
 export function formatEventDescription(description: string): string {
-  return decode((description || '').replace(/<(.|\n)*?>/g, ''));
+  const text = (description || '')
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\s*li[^>]*>/gi, '\n• ')
+    .replace(/<\/\s*(p|div|h[1-6]|ul|ol|li)\s*>/gi, '\n\n')
+    .replace(/<[^>]*>/g, '');
+  return decode(text)
+    .replace(/\u00a0/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /** Heutiges Datum als «YYYY-MM-DD 00:00:00» für die Events-API. */

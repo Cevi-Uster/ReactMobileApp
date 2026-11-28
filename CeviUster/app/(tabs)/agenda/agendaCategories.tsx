@@ -32,7 +32,7 @@ export default function AgendaScreen() {
   const navigation = useNavigation();
 
   useEffect(() => {
-    navigation.setOptions({ title: title ?? 'Kalender' });
+    navigation.setOptions({ title: title ?? 'Agenda' });
   }, [navigation, title]);
 
   return <CombinedList parentId={agendaId ?? '0'} />;
@@ -42,11 +42,13 @@ function CombinedList({ parentId }: { parentId: string }) {
   const colors = useThemeColors();
 
   const categories = useQuery({
-    queryKey: ['categories', { parentId }],
+    // Alle Kategorien werden einmal geladen und gecacht; jeder Ordner filtert nur noch.
+    queryKey: ['categories'],
     queryFn: () =>
       fetchJson<{ categories?: Category[] }>(
         `${URLs.AGENDA_BASE_URL}categories/?hide_empty=false&orderby=parent&per_page=10000`
       ),
+    staleTime: 60 * 60 * 1000,
   });
 
   const startDate = todayStart();
@@ -99,7 +101,7 @@ function CombinedList({ parentId }: { parentId: string }) {
         item.type === 'category' ? (
           <ListRow
             title={decode(item.name)}
-            left={<Ionicons name="folder-outline" size={24} color={colors.text} />}
+            left={<Ionicons name="folder-outline" size={24} color={colors.primary} />}
             onPress={() =>
               router.push(
                 `/agenda/agendaCategories?agendaId=${item.id}&title=${encodeURIComponent(decode(item.name))}`
@@ -108,8 +110,8 @@ function CombinedList({ parentId }: { parentId: string }) {
           />
         ) : (
           <ListRow
-            title={decode(`${formatDate(item.start_date_details)} ${item.title}`)}
-            subtitle={formatEventTimeRange(item)}
+            title={decode(item.title)}
+            subtitle={`${formatDate(item.start_date_details)} · ${formatEventTimeRange(item)}`}
             onPress={() => router.push({ pathname: '/agenda/[agendaEntry]', params: { agendaEntry: item.id } })}
           />
         )

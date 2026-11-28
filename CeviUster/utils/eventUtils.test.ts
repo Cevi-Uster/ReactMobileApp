@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatEventDateTime, formatEventTimeRange, todayStart } from './eventUtils.ts';
+import { formatEventDateTime, formatEventDescription, formatEventTimeRange, todayStart } from './eventUtils.ts';
 
 const d = (day: number, month: number, year: number, hour?: number, minutes?: number) => ({
   day,
@@ -38,4 +38,10 @@ test('Strings der API werden akzeptiert', () => {
 
 test('todayStart', () => {
   assert.equal(todayStart(new Date(2026, 0, 5, 13, 45)), '2026-01-05 00:00:00');
+});
+
+test('formatEventDescription behält Absätze, Umbrüche und Listen', () => {
+  assert.equal(formatEventDescription('<p>Erste &amp; zweite</p><p>Zeile<br/>drei</p>'), 'Erste & zweite\n\nZeile\ndrei');
+  assert.equal(formatEventDescription('<ul><li>Eins</li><li>Zwei</li></ul>'), '• Eins\n\n• Zwei');
+  assert.equal(formatEventDescription(''), '');
 });

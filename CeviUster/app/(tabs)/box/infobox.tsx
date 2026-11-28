@@ -1,11 +1,12 @@
 import React, { useLayoutEffect } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { ErrorView, LoadingView } from '@/components/ui/StateView';
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import { sharedStyles } from '../../../constants/sharedStyles';
+import Section from '@/components/ui/Section';
+import { Spacing, Typography } from '@/constants/Colors';
 import fetchInfoData, { Info } from '../../../services/box/infoService';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -41,36 +42,24 @@ export default function InfoBox() {
   if (isPending) return <LoadingView />;
   if (isError) return <ErrorView message={error.message} onRetry={() => refetch()} />;
 
-  const text = { color: colors.text };
-
   return (
-    <ScrollView>
-      <View style={sharedStyles.container}>
-        <Image style={sharedStyles.icon} source={require('../../../assets/images/CeviLogoTransparent.png')} />
-        <View style={sharedStyles.content}>
-          <Text style={[sharedStyles.title, text]}>{info.stufe}</Text>
-          {info.aktuell && (
-            <>
-              <Text style={[styles.header, text]}>{'\n'}Treffpunkt:</Text>
-              <Text style={[sharedStyles.date, { color: colors.accent }]}>{formatInfoDateTime(info)}</Text>
-              <Text style={[styles.body, text]}>{info.wo}</Text>
-              <Text style={[styles.header, text]}>{'\n'}Infos:</Text>
-              <Text style={[styles.body, text]}>{info.infos}</Text>
-              <Text style={[styles.header, text]}>{'\n'}Mitnehmen:</Text>
-              <Text style={[styles.body, text]}>{info.mitnehmen}</Text>
-              <View style={sharedStyles.buttonview}>
-                <PrimaryButton title="Abmelden" onPress={() => dropOutButtonClicked(info)} />
-              </View>
-            </>
-          )}
-          {!info.aktuell && (
-            <>
-              <Text style={[styles.header, text]}>{'\n'}Infos:</Text>
-              <Text style={[styles.body, text]}>{info.infos}</Text>
-            </>
-          )}
-        </View>
-      </View>
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={[Typography.title, { color: colors.text }]}>
+        {info.stufe}
+      </Text>
+      {info.aktuell ? (
+        <>
+          <Text style={[Typography.meta, styles.date, { color: colors.accent }]}>{formatInfoDateTime(info)}</Text>
+          {info.wo ? <Section title="Treffpunkt">{info.wo}</Section> : null}
+          {info.infos ? <Section title="Infos">{info.infos}</Section> : null}
+          {info.mitnehmen ? <Section title="Mitnehmen">{info.mitnehmen}</Section> : null}
+          <View style={styles.button}>
+            <PrimaryButton title="Abmelden" onPress={() => dropOutButtonClicked(info)} />
+          </View>
+        </>
+      ) : (
+        <Section title="Infos">{info.infos ?? ''}</Section>
+      )}
     </ScrollView>
   );
 }
@@ -92,6 +81,7 @@ function dropOutButtonClicked(info: Info) {
 }
 
 const styles = StyleSheet.create({
-  header: { fontSize: 16, fontWeight: 'bold' },
-  body: { marginTop: 5, fontSize: 14 },
+  content: { padding: Spacing.md, paddingBottom: Spacing.lg * 2 },
+  date: { marginTop: Spacing.sm },
+  button: { marginTop: Spacing.lg, alignItems: 'center' },
 });

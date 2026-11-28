@@ -1,6 +1,6 @@
-import { Tabs } from 'expo-router';
+import { Tabs, router } from 'expo-router';
 import React from 'react';
-import { Image, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -19,11 +19,8 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Willkommen',
-          tabBarIcon: ({ color }) => (
-            <Image
-              source={require('../../assets/images/Home_Icon.png')}
-              style={[styles.icon, { tintColor: color }]}
-            />
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color as string} />
           ),
         }}
       />
@@ -59,6 +56,17 @@ export default function TabLayout() {
         name="contact"
         options={{
           title: 'Kontakt',
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Datenschutzerklärung"
+              hitSlop={12}
+              onPress={() => router.push('/dataprotectionpolicy')}
+              style={{ marginRight: 16 }}
+            >
+              <Ionicons name="shield-checkmark-outline" size={24} color={tintColor} />
+            </Pressable>
+          ),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'at' : 'at-outline'}
@@ -72,6 +80,8 @@ export default function TabLayout() {
         name="dataprotectionpolicy"
         options={{
           title: 'Datenschutz',
+          // Kein eigener Tab: erreichbar über Kontakt und das Abmelde-Formular.
+          href: null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'shield' : 'shield-outline'}
@@ -84,11 +94,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    width: 24,
-    height: 24,
-    resizeMode: 'contain',
-  },
-});

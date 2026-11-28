@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ErrorView, LoadingView } from './StateView';
 
@@ -12,6 +12,12 @@ export default function AppWebView({ uri }: { uri: string }) {
       source={{ uri }}
       startInLoadingState
       pullToRefreshEnabled
+      // tel:, mailto: und andere Schemas öffnet das System; Webseiten bleiben im WebView.
+      onShouldStartLoadWithRequest={(request) => {
+        if (/^(https?|about|data|blob):/i.test(request.url)) return true;
+        Linking.openURL(request.url).catch(() => {});
+        return false;
+      }}
       renderLoading={() => <LoadingView />}
       renderError={() => <ErrorView onRetry={() => ref.current?.reload()} />}
     />

@@ -1,7 +1,8 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BORDER_RADIUS, COLOR_PRIMARY } from '@/constants/Colors';
+import { BORDER_RADIUS } from '@/constants/Colors';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 type Props = {
   title: string;
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export default function PrimaryButton({ title, onPress, icon, disabled = false, loading = false }: Props) {
+  const colors = useThemeColors();
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -19,7 +21,11 @@ export default function PrimaryButton({ title, onPress, icon, disabled = false, 
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, (pressed || inactive) && styles.dimmed]}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: colors.buttonBackground },
+        (pressed || inactive) && styles.dimmed,
+      ]}
     >
       <View style={styles.content}>
         {loading ? (
@@ -37,7 +43,6 @@ export default function PrimaryButton({ title, onPress, icon, disabled = false, 
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: COLOR_PRIMARY,
     minWidth: 140,
     height: 50,
     paddingHorizontal: 20,

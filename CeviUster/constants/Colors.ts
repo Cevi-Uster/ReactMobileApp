@@ -1,7 +1,14 @@
-export const COLOR_PRIMARY = '#6495ed'; // cornflowerblue
-export const COLOR_SECONDARY = '#d3d3d3';
-export const COLOR_HIGHLIGHT = 'navy';
 export const BORDER_RADIUS = 20;
+
+/** Abstände und Schriftgrössen. Schriften skalieren mit der Systemeinstellung (Dynamic Type). */
+export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24 } as const;
+export const Typography = {
+  title: { fontSize: 24, fontWeight: 'bold' },
+  heading: { fontSize: 17, fontWeight: '600' },
+  body: { fontSize: 16, lineHeight: 23 },
+  label: { fontSize: 16, fontWeight: '600' },
+  meta: { fontSize: 15, fontWeight: '600' },
+} as const;
 
 export type ThemeColors = {
   text: string;
@@ -10,10 +17,16 @@ export type ThemeColors = {
   card: string;
   border: string;
   inputBorder: string;
+  /** Tab-Tint, Spinner, Checkbox. */
   primary: string;
+  /** Hintergrund für Buttons mit weisser Schrift (Kontrast ≥ 4.5:1). */
+  buttonBackground: string;
+  /** Datum und Hervorhebungen als Text. */
   accent: string;
   error: string;
 };
+
+const BUTTON_BLUE = '#2f6fdb';
 
 export const Colors: { light: ThemeColors; dark: ThemeColors } = {
   light: {
@@ -22,20 +35,22 @@ export const Colors: { light: ThemeColors; dark: ThemeColors } = {
     background: '#ffffff',
     card: '#ffffff',
     border: '#d9d9d9',
-    inputBorder: '#cccccc',
-    primary: COLOR_PRIMARY,
-    accent: '#0097fe',
+    inputBorder: '#8e8e93',
+    primary: BUTTON_BLUE,
+    buttonBackground: BUTTON_BLUE,
+    accent: '#0067c0',
     error: '#c62828',
   },
   dark: {
     text: '#ffffff',
     subtle: '#aaaaaa',
-    background: '#000000',
-    card: '#1c1c1e',
+    background: '#151718',
+    card: '#1f2123',
     border: '#333333',
-    inputBorder: '#555555',
-    primary: COLOR_PRIMARY,
-    accent: '#0097fe',
+    inputBorder: '#6b6b70',
+    primary: '#6495ed',
+    buttonBackground: BUTTON_BLUE,
+    accent: '#4db3ff',
     error: '#ef9a9a',
   },
 };
