@@ -9,6 +9,8 @@ export default function AppWebView({ uri }: { uri: string }) {
     <WebView
       ref={ref}
       style={styles.container}
+      // Die Seiten auf cevi-uster.ch kennen keinen Dark Mode: immer hell darstellen.
+      forceDarkOn={false}
       source={{ uri }}
       startInLoadingState
       pullToRefreshEnabled
@@ -25,5 +27,5 @@ export default function AppWebView({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, backgroundColor: '#ffffff' },
 });
