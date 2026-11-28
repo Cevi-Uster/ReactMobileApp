@@ -1,8 +1,7 @@
 import React from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, Image, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Ionicons } from '@expo/vector-icons';
 import { decode } from 'html-entities';
 import ListRow from '@/components/ui/ListRow';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/StateView';
@@ -30,7 +29,7 @@ export default function Stufen() {
       renderItem={({ item }) => (
         <ListRow
           title={decode(item.name)}
-          left={<Ionicons name="people-outline" size={26} color={colors.primary} />}
+          left={<Image style={styles.logo} source={require('../../../assets/images/CeviLogoTransparent.png')} />}
           onPress={() =>
             router.push(`/box/infobox?parentStufe=${item.stufen_id}&title=${encodeURIComponent(item.name)}`)
           }
@@ -39,3 +38,7 @@ export default function Stufen() {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  logo: { width: 32, height: 32, resizeMode: 'contain' },
+});
