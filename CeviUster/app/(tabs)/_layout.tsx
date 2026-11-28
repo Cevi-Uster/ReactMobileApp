@@ -76,21 +76,6 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="dataprotectionpolicy"
-        options={{
-          title: 'Datenschutz',
-          // Kein eigener Tab: erreichbar über Kontakt und das Abmelde-Formular.
-          href: null,
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'shield' : 'shield-outline'}
-              size={24}
-              color={color as string}
-            />
-          ),
-        }}
-      />
     </Tabs>
   );
 }
