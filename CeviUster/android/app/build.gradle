@@ -81,15 +81,26 @@ def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBu
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+def releaseSigning = [:]
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists()) {
+    def props = new Properties()
+    keystorePropertiesFile.withInputStream { props.load(it) }
+    releaseSigning.storeFile = props['storeFile']
+    releaseSigning.storePassword = props['storePassword']
+    releaseSigning.keyAlias = props['keyAlias']
+    releaseSigning.keyPassword = props['keyPassword']
+}
+releaseSigning.storeFile = System.getenv('CEVI_KEYSTORE_FILE') ?: releaseSigning.storeFile
+releaseSigning.storePassword = System.getenv('CEVI_KEYSTORE_PASSWORD') ?: releaseSigning.storePassword
+releaseSigning.keyAlias = System.getenv('CEVI_KEY_ALIAS') ?: releaseSigning.keyAlias
+releaseSigning.keyPassword = System.getenv('CEVI_KEY_PASSWORD') ?: releaseSigning.keyPassword
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
-
-    def username = System.properties['user.name']
-    def pass = getPassword(username, MYAPP_KEYSTORE_KEYCHAIN_NAME)
-    def keypass = getPassword(username, MYAPP_CERTIFICATE_KEYCHAIN_NAME)
 
     namespace 'ch.ceviuster.android'
     defaultConfig {
@@ -103,24 +114,21 @@ android {
     }
     signingConfigs {
         debug {
-            if (file(MYAPP_RELEASE_STORE_FILE).exists()) {
-                storeFile file(MYAPP_RELEASE_STORE_FILE)
-                storePassword pass
-                keyAlias MYAPP_RELEASE_KEY_ALIAS
-                keyPassword keypass
-            } else {
-                // No local keystore (e.g. CI): fall back to the checked-in debug keystore.
-                storeFile file('debug.keystore')
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
-            }
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
         }
-        release {
-            storeFile file(MYAPP_RELEASE_STORE_FILE)
-            storePassword pass
-            keyAlias MYAPP_RELEASE_KEY_ALIAS
-            keyPassword keypass
+        // Release-Signatur: android/keystore.properties (nicht eingecheckt, Vorlage:
+        // keystore.properties.example) oder die Umgebungsvariablen CEVI_KEYSTORE_FILE,
+        // CEVI_KEYSTORE_PASSWORD, CEVI_KEY_ALIAS und CEVI_KEY_PASSWORD.
+        if (releaseSigning.storeFile) {
+            release {
+                storeFile file(releaseSigning.storeFile)
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
+            }
         }
     }
     buildTypes {
@@ -128,9 +136,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Ohne Release-Keystore (z.B. CI) wird mit dem Debug-Schlüssel signiert.
+            // Solche Builds gehören nie in den Store.
+            signingConfig releaseSigning.storeFile ? signingConfigs.release : signingConfigs.debug
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
