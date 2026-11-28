@@ -47,8 +47,14 @@
     "React-renderercss": [],
     "React-cxxstableapi": [],
     "hermes-engine": [],
-    "ReactNativeDependencies": [],
-    "React-Core-prebuilt": [],
+    "glog": [],
+    "boost": [],
+    "DoubleConversion": [],
+    "fast_float": [],
+    "fmt": [],
+    "RCT-Folly": [],
+    "SocketRocket": [],
+    "RCT-Folly/Fabric": [],
     "RNWorklets": [
       ">= 0.8.0"
     ]

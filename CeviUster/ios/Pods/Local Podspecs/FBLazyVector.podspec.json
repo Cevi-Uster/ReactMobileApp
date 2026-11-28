@@ -1,7 +1,7 @@
 {
   "name": "FBLazyVector",
   "version": "0.88.1",
-  "summary": "Prebuilt facade for FBLazyVector (code + headers live in React-Core-prebuilt).",
+  "summary": "-",
   "homepage": "https://reactnative.dev/",
   "license": "MIT",
   "authors": "Meta Platforms, Inc. and its affiliates",
@@ -9,9 +9,12 @@
     "ios": "15.1"
   },
   "source": {
-    "git": "https://github.com/facebook/react-native.git"
+    "git": "https://github.com/facebook/react-native.git",
+    "tag": "v0.88.1"
   },
-  "dependencies": {
-    "React-Core-prebuilt": []
+  "source_files": "**/*.{c,h,m,mm,cpp}",
+  "header_dir": "FBLazyVector",
+  "pod_target_xcconfig": {
+    "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) RN_BUILDING=1"
   }
 }
