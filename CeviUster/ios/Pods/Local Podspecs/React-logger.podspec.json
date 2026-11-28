@@ -12,27 +12,15 @@
     "git": "https://github.com/facebook/react-native.git",
     "tag": "v0.88.1"
   },
-  "source_files": "*.{cpp,h}",
+  "source_files": "*.h",
   "header_dir": "logger",
   "dependencies": {
-    "glog": [],
-    "boost": [],
-    "DoubleConversion": [],
-    "fast_float": [],
-    "fmt": [],
-    "RCT-Folly": [],
-    "SocketRocket": [],
-    "RCT-Folly/Fabric": []
+    "ReactNativeDependencies": [],
+    "React-Core-prebuilt": []
   },
   "pod_target_xcconfig": {
     "HEADER_SEARCH_PATHS": [
-      "\"$(PODS_ROOT)/glog\"",
-      "\"$(PODS_ROOT)/boost\"",
-      "\"$(PODS_ROOT)/DoubleConversion\"",
-      "\"$(PODS_ROOT)/fast_float/include\"",
-      "\"$(PODS_ROOT)/fmt/include\"",
-      "\"$(PODS_ROOT)/SocketRocket\"",
-      "\"$(PODS_ROOT)/RCT-Folly\""
+      "\"$(PODS_ROOT)/ReactNativeDependencies/Headers\""
     ],
     "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) RN_BUILDING=1"
   }

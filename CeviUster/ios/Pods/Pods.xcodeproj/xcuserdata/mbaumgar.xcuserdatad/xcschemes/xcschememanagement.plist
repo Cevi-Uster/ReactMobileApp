@@ -59,11 +59,6 @@
 			<key>isShown</key>
 			<false/>
 		</dict>
-		<key>ExpoHaptics.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
 		<key>ExpoImage.xcscheme</key>
 		<dict>
 			<key>isShown</key>
@@ -119,11 +114,6 @@
 			<key>isShown</key>
 			<false/>
 		</dict>
-		<key>ExpoSymbols.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
 		<key>ExpoSystemUI-ExpoSystemUI_privacy.xcscheme</key>
 		<dict>
 			<key>isShown</key>
@@ -145,11 +135,6 @@
 			<false/>
 		</dict>
 		<key>Pods-CeviUster.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
-		<key>RCT-Folly-RCT-Folly_privacy.xcscheme</key>
 		<dict>
 			<key>isShown</key>
 			<false/>
@@ -204,22 +189,12 @@
 			<key>isShown</key>
 			<false/>
 		</dict>
-		<key>RNVectorIcons.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
 		<key>RNWorklets.xcscheme</key>
 		<dict>
 			<key>isShown</key>
 			<false/>
 		</dict>
-		<key>React-Core-RCTI18nStrings.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
-		<key>React-Core-React-Core_privacy.xcscheme</key>
+		<key>React-Core-prebuilt.xcscheme</key>
 		<dict>
 			<key>isShown</key>
 			<false/>
@@ -579,6 +554,11 @@
 			<key>isShown</key>
 			<false/>
 		</dict>
+		<key>ReactNativeDependencies.xcscheme</key>
+		<dict>
+			<key>isShown</key>
+			<false/>
+		</dict>
 		<key>SDWebImage-SDWebImage.xcscheme</key>
 		<dict>
 			<key>isShown</key>
@@ -614,11 +594,6 @@
 			<key>isShown</key>
 			<false/>
 		</dict>
-		<key>boost-boost_privacy.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
 		<key>boost.xcscheme</key>
 		<dict>
 			<key>isShown</key>
@@ -630,11 +605,6 @@
 			<false/>
 		</dict>
 		<key>fmt.xcscheme</key>
-		<dict>
-			<key>isShown</key>
-			<false/>
-		</dict>
-		<key>glog-glog_privacy.xcscheme</key>
 		<dict>
 			<key>isShown</key>
 			<false/>

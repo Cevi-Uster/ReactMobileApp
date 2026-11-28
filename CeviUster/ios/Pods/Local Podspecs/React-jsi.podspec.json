@@ -17,27 +17,15 @@
     "CLANG_CXX_LANGUAGE_STANDARD": "c++20",
     "DEFINES_MODULE": "YES",
     "HEADER_SEARCH_PATHS": [
-      "\"$(PODS_ROOT)/glog\"",
-      "\"$(PODS_ROOT)/boost\"",
-      "\"$(PODS_ROOT)/DoubleConversion\"",
-      "\"$(PODS_ROOT)/fast_float/include\"",
-      "\"$(PODS_ROOT)/fmt/include\"",
-      "\"$(PODS_ROOT)/SocketRocket\"",
-      "\"$(PODS_ROOT)/RCT-Folly\""
+      "\"$(PODS_ROOT)/ReactNativeDependencies/Headers\""
     ],
     "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) RN_BUILDING=1"
   },
-  "source_files": "**/*.{cpp,h}",
+  "source_files": "**/*.h",
   "dependencies": {
     "hermes-engine": [],
-    "glog": [],
-    "boost": [],
-    "DoubleConversion": [],
-    "fast_float": [],
-    "fmt": [],
-    "RCT-Folly": [],
-    "SocketRocket": [],
-    "RCT-Folly/Fabric": []
+    "ReactNativeDependencies": [],
+    "React-Core-prebuilt": []
   },
   "exclude_files": [
     "jsi/jsilib-posix.cpp",
