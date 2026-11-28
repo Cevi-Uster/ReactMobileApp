@@ -55,7 +55,6 @@ export default function RootLayout() {
 			<QueryClientProvider client={queryClient}>
 				<Stack>
 					<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-					<Stack.Screen name="dataprotectionpolicy" options={{ title: "Datenschutz", headerBackTitle: "Zurück", headerTransparent: false, headerShadowVisible: true }} />
 					<Stack.Screen name="+not-found" />
 				</Stack>
 			</QueryClientProvider>
