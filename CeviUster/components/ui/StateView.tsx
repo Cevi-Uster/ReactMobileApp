@@ -7,7 +7,7 @@ export function LoadingView() {
   const colors = useThemeColors();
   return (
     <View style={[styles.center, { backgroundColor: colors.background }]}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color={colors.primary} accessibilityLabel="Lädt" />
     </View>
   );
 }
@@ -15,8 +15,8 @@ export function LoadingView() {
 export function ErrorView({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   const colors = useThemeColors();
   return (
-    <View style={[styles.center, { backgroundColor: colors.background }]}>
-      <Text style={[styles.title, { color: colors.text }]}>Das hat nicht geklappt</Text>
+    <View style={[styles.center, { backgroundColor: colors.background }]} accessibilityLiveRegion="polite">
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Das hat nicht geklappt</Text>
       <Text style={[styles.message, { color: colors.subtle }]}>
         {message ?? 'Prüfe deine Internetverbindung und versuche es nochmals.'}
       </Text>

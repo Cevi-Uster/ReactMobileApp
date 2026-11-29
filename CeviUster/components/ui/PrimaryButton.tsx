@@ -44,14 +44,15 @@ export default function PrimaryButton({ title, onPress, icon, disabled = false, 
 const styles = StyleSheet.create({
   button: {
     minWidth: 140,
-    height: 50,
+    minHeight: 50,
+    paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: BORDER_RADIUS,
     justifyContent: 'center',
     alignItems: 'center',
   },
   dimmed: { opacity: 0.6 },
-  content: { flexDirection: 'row', alignItems: 'center' },
+  content: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   icon: { marginRight: 8 },
-  title: { color: 'white', fontSize: 16, fontWeight: '600' },
+  title: { color: 'white', fontSize: 16, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
 });

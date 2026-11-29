@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -11,13 +12,21 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: tintColor,
+        // Die Tab-Leiste hat wenig Platz: Schrift skaliert nur bis 1.3x, sonst werden die Namen abgeschnitten.
+        tabBarLabel: ({ color, children }) => (
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3} style={{ color, fontSize: 11 }}>
+            {children}
+          </Text>
+        ),
         headerShown: true,
+        // Der Header hat eine feste Höhe: grosser Titel würde oben abgeschnitten.
+        headerTitleAllowFontScaling: false,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Willkommen',
+          title: 'Start',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color as string} />
           ),

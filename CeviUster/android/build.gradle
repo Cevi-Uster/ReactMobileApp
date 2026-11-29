@@ -22,16 +22,3 @@ allprojects {
 
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
-
-
-def getPassword(String currentUser, String keyChain) {
-  try {
-    def proc = new ProcessBuilder('security', '-q', 'find-generic-password', '-a', currentUser, '-s', keyChain, '-w')
-      .redirectErrorStream(false).start()
-    def out = proc.inputStream.text.trim()
-    proc.waitFor()
-    return out
-  } catch (Exception ignored) {
-    return ""
-  }
-}
