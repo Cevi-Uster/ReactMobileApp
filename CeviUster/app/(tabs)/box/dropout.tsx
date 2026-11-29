@@ -1,100 +1,28 @@
-import React, { useState, useLayoutEffect } from "react";
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  useColorScheme,
-} from "react-native";
-import { CheckBox, Button } from "react-native-elements";
-import { router, useLocalSearchParams, useNavigation } from "expo-router";
-import AlertAsync from "react-native-alert-async";
-import {
-  COLOR_PRIMARY,
-  BORDER_RADIUS,
-} from "../../../constants/Colors";
-import { Info } from "../../../services/box/infoService";
-import URLs from "../../../constants/URLs";
-import validator from "validator";
-import { sharedStyles } from '../../../constants/sharedStyles';
+} from 'react-native';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import validator from 'validator';
+import Checkbox from '@/components/ui/Checkbox';
+import PrimaryButton from '@/components/ui/PrimaryButton';
+import { useThemeColors } from '@/hooks/use-theme-colors';
+import URLs from '../../../constants/URLs';
+import { Spacing, Typography } from '@/constants/Colors';
+import { fetchWithTimeout } from '../../../services/http';
 
-const baseStyles = StyleSheet.create({
-  ...sharedStyles,
-  text_input: {
-    borderColor: "#CCCCCC",
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    height: 36,
-    fontSize: 18,
-    paddingLeft: 20,
-    paddingRight: 20,
-  },
-  multiline_text_input: {
-    borderColor: "#CCCCCC",
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    height: 100,
-    fontSize: 18,
-    paddingLeft: 20,
-    paddingRight: 20,
-  },
-
-  waitOverlay: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    top: 0,
-  },
-});
-
-const lightstyles = StyleSheet.create({
-  ...baseStyles,
-  checkbox: {
-    backgroundColor: "white",
-    color: "black",
-    borderColor: "white",
-  },
-});
-
-const darkstyles = StyleSheet.create({
-  ...baseStyles,
-  checkbox: {
-    backgroundColor: "black",
-    color: "white",
-    borderColor: "black",
-  },
-});
+const SUBJECT = 'ich möchte mich für das nächste Programm abmelden';
 
 export default function DropOut() {
-  const {
-    stufe,
-    aktuell,
-    infos,
-    von,
-    bis,
-    wo,
-    mit,
-    email,
-  } = useLocalSearchParams<Record<string, string>>(); // Adjusted type to Record<string, string>
-
-  const info: Info = {
-    stufe,
-    aktuell: aktuell === "true", // Convert string to boolean
-    infos,
-    von: von ? new Date(Date.parse(von)) : undefined, // Use undefined instead of null
-    bis: bis ? new Date(Date.parse(bis)) : undefined, // Use undefined instead of null
-    wo,
-    mitnehmen: mit,
-    email,
-  };
-
+  const { stufe, email } = useLocalSearchParams<Record<string, string>>();
   const navigation = useNavigation();
 
   useLayoutEffect(() => {
@@ -103,162 +31,183 @@ export default function DropOut() {
     }
   }, [navigation, stufe]);
 
-  const content = dropOutImpl(info);
-
-  return Platform.OS === "ios" ? (
+  return (
     <KeyboardAvoidingView
-      style={{ flex: 1, flexDirection: "column", justifyContent: "center" }}
-      behavior="padding"
-      enabled
-      keyboardVerticalOffset={100}
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
-      {content}
+      <DropOutForm stufe={stufe} destinationEmail={email} />
     </KeyboardAvoidingView>
-  ) : (
-    <KeyboardAvoidingView>{content}</KeyboardAvoidingView>
   );
 }
 
-function dropOutImpl(info: Info) {
+function DropOutForm({ stufe, destinationEmail }: { stufe?: string; destinationEmail?: string }) {
+  const colors = useThemeColors();
   const [isSending, setIsSending] = useState(false);
-  const [senderName, setSenderName] = useState("");
-  const [senderEmail, setSenderEmail] = useState("");
-  const [subject, setSubject] = useState(
-    "ich möchte mich für das nächste Programm abmelden"
-  );
-  const [message, setMessage] = useState("");
+  const [senderName, setSenderName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
+  const [message, setMessage] = useState('');
   const [acceptance, setAcceptance] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; email?: string; acceptance?: string }>({});
+  const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const messageRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
-  const styles = useColorScheme() === "dark" ? darkstyles : lightstyles;
+  const inputStyle = (hasError: boolean) => [
+    styles.input,
+    { color: colors.text, borderColor: hasError ? colors.error : colors.inputBorder, backgroundColor: colors.card },
+  ];
 
   function validateData() {
-    if (!senderName) {
-      Alert.alert("Bitte gib deinen Namen ein.");
-      return false;
-    } else if (!validator.isEmail(senderEmail)) {
-      Alert.alert("Bitte gib eine gültige E-Mailadresse ein.");
-      return false;
-    }
-    if (!acceptance) {
-      Alert.alert("Bitte stimme der Datenverwendung zu.");
-      return false;
-    }
-    return true;
+    const next: typeof errors = {};
+    if (!senderName.trim()) next.name = 'Bitte gib deinen Namen ein.';
+    if (!validator.isEmail(senderEmail.trim())) next.email = 'Bitte gib eine gültige E-Mailadresse ein.';
+    if (!acceptance) next.acceptance = 'Bitte stimme der Datenverwendung zu.';
+    setErrors(next);
+    return Object.keys(next).length === 0;
   }
 
-  function sendData() {
-    let formData = new FormData();
-    formData.append("_wpcf7", "1510");
-    formData.append("_wpcf7_unit_tag", "wpcf7-f1510-p286-o2");
-    formData.append("destination-email", info.email || ""); // Ensure string value
-    formData.append("your-name", senderName);
-    formData.append("your-email", senderEmail.toLowerCase());
-    formData.append("your-subject", subject);
-    formData.append("your-message", message);
-    formData.append("acceptance", acceptance.toString()); // Convert boolean to string
+  async function sendData() {
+    const formData = new FormData();
+    formData.append('_wpcf7', '1510');
+    formData.append('_wpcf7_unit_tag', 'wpcf7-f1510-p286-o2');
+    formData.append('destination-email', destinationEmail || '');
+    formData.append('your-name', senderName.trim());
+    formData.append('your-email', senderEmail.trim().toLowerCase());
+    formData.append('your-subject', SUBJECT);
+    formData.append('your-message', message);
+    formData.append('acceptance', acceptance.toString());
 
-    fetch(URLs.DROP_OFF_FORM_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-      body: formData,
-    })
-      .then((response) => response.json())
-      .then((json: { status: string; message: string }) => {
-        handleSuccess(json);
-      })
-      .catch((error) => {
-        console.error(error);
-        Alert.alert("Fehler beim Senden!", error.message);
-      });
-  }
-
-  async function handleSuccess(json: { status: string; message: string }) {
-    const message =
-      json.status !== "mail_sent"
-        ? `Nachricht: ${json.message}`
-        : "Vielen Dank für deine Abmeldung.";
-
-    const title = json.status !== "mail_sent" ? "Senden fehlgeschlagen" : "Gesendet";
-
-    const choice = await AlertAsync(title, message, [{ text: "Ok", onPress: () => "ok" }], {
-      cancelable: true,
-      onDismiss: () => "ok",
-    });
-
-    if (json.status === "mail_sent" && choice === "ok") {
-      router.back();
+    // Kein Content-Type setzen: fetch ergänzt die multipart-Boundary selbst.
+    const response = await fetchWithTimeout(URLs.DROP_OFF_FORM_URL, { method: 'POST', body: formData });
+    if (!response.ok) {
+      throw new Error(`Serverfehler (${response.status})`);
     }
+    return (await response.json()) as { status: string; message: string };
   }
 
   async function handleSubmit() {
-    if (validateData()) {
-      setIsSending(true);
-      sendData();
+    if (isSending || !validateData()) {
+      return;
+    }
+    setIsSending(true);
+    try {
+      const json = await sendData();
+      if (json.status === 'mail_sent') {
+        Alert.alert('Gesendet', 'Vielen Dank für deine Abmeldung.', [{ text: 'Ok', onPress: () => router.back() }], {
+          cancelable: true,
+          onDismiss: () => router.back(),
+        });
+      } else {
+        Alert.alert('Senden fehlgeschlagen', `Nachricht: ${json.message}`);
+      }
+    } catch (error) {
+      Alert.alert('Fehler beim Senden!', error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsSending(false);
     }
   }
 
   return (
-    <ScrollView>
-      <View style={styles.container}>
-        <Text style={styles.title}>Abmeldung</Text>
-        <Text style={styles.subtitle}>
-          für das nächste Programm der Stufe {info.stufe}
-        </Text>
-        <Text style={styles.text}>Dein Name*</Text>
-        <TextInput
-          style={styles.text_input}
-          onChangeText={setSenderName}
-          onBlur={Keyboard.dismiss}
-          value={senderName}
-        />
-        <Text style={styles.text}>Deine E-Mailadresse*</Text>
-        <TextInput
-          style={styles.text_input}
-          keyboardType="email-address"
-          onChangeText={setSenderEmail}
-          value={senderEmail}
-          autoCorrect={false}
-        />
-        <Text style={styles.text}>Deine Nachricht</Text>
-        <TextInput
-          style={styles.multiline_text_input}
-          onChangeText={setMessage}
-          onBlur={Keyboard.dismiss}
-          value={message}
-          multiline
-        />
-        <CheckBox
-          containerStyle={styles.checkbox}
-          textStyle={styles.checkbox}
-          checked={acceptance}
-          onPress={() => setAcceptance(!acceptance)}
-          title="Ich stimme der Datenverwendung für diese Nachricht zu"
-        />
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={[Typography.title, { color: colors.text }]}>
+        Abmeldung
+      </Text>
+      <Text style={[Typography.body, styles.intro, { color: colors.subtle }]}>
+        für das nächste Programm der Stufe {stufe}
+      </Text>
+
+      <Text style={[Typography.label, styles.label, { color: colors.text }]}>Dein Name *</Text>
+      <TextInput
+        accessibilityLabel="Dein Name"
+        style={inputStyle(!!errors.name)}
+        placeholder="Vor- und Nachname"
+        placeholderTextColor={colors.subtle}
+        autoComplete="name"
+        textContentType="name"
+        returnKeyType="next"
+        onSubmitEditing={() => emailRef.current?.focus()}
+        onChangeText={(t) => {
+          setSenderName(t);
+          setErrors((e) => ({ ...e, name: undefined }));
+        }}
+        value={senderName}
+      />
+      {errors.name ? <Text style={[styles.error, { color: colors.error }]}>{errors.name}</Text> : null}
+
+      <Text style={[Typography.label, styles.label, { color: colors.text }]}>Deine E-Mailadresse *</Text>
+      <TextInput
+        ref={emailRef}
+        accessibilityLabel="Deine E-Mailadresse"
+        style={inputStyle(!!errors.email)}
+        placeholder="name@beispiel.ch"
+        placeholderTextColor={colors.subtle}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="emailAddress"
+        autoCorrect={false}
+        returnKeyType="next"
+        onSubmitEditing={() => messageRef.current?.focus()}
+        onChangeText={(t) => {
+          setSenderEmail(t);
+          setErrors((e) => ({ ...e, email: undefined }));
+        }}
+        value={senderEmail}
+      />
+      {errors.email ? <Text style={[styles.error, { color: colors.error }]}>{errors.email}</Text> : null}
+
+      <Text style={[Typography.label, styles.label, { color: colors.text }]}>Deine Nachricht</Text>
+      <TextInput
+        ref={messageRef}
+        accessibilityLabel="Deine Nachricht (optional)"
+        style={[inputStyle(false), styles.multiline]}
+        placeholder="z.B. Grund der Abmeldung (optional)"
+        placeholderTextColor={colors.subtle}
+        onChangeText={setMessage}
+        onBlur={Keyboard.dismiss}
+        value={message}
+        multiline
+      />
+
+      <Checkbox
+        checked={acceptance}
+        onToggle={() => {
+          setAcceptance(!acceptance);
+          setErrors((e) => ({ ...e, acceptance: undefined }));
+        }}
+        label="Ich stimme zu, dass meine Angaben für diese Abmeldung an die Stufenleitung gesendet werden."
+      />
+      {errors.acceptance ? <Text style={[styles.error, { color: colors.error }]}>{errors.acceptance}</Text> : null}
+      <Text
+        accessibilityRole="link"
+        style={[Typography.body, styles.privacy, { color: colors.accent }]}
+        onPress={() => router.push('/dataprotectionpolicy')}
+      >
+        Datenschutzerklärung lesen
+      </Text>
+
+      <View style={styles.button}>
+        <PrimaryButton title="Senden" onPress={handleSubmit} loading={isSending} />
       </View>
-      <View style={styles.buttonview}>
-        <Button
-          style={styles.savebutton}
-          onPress={handleSubmit}
-          buttonStyle={{
-            backgroundColor: COLOR_PRIMARY,
-            width: 140,
-            height: 50,
-            borderColor: "transparent",
-            borderWidth: 0,
-            borderRadius: BORDER_RADIUS,
-          }}
-          title="Senden"
-        />
-      </View>
-      {isSending && (
-        <ActivityIndicator
-          size="large"
-          color={COLOR_PRIMARY}
-          style={styles.waitOverlay}
-        />
-      )}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  content: { padding: Spacing.md, paddingBottom: Spacing.lg * 2 },
+  intro: { marginTop: Spacing.xs },
+  label: { marginTop: Spacing.md, marginBottom: Spacing.xs },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    minHeight: 48,
+    fontSize: 16,
+    paddingHorizontal: 12,
+  },
+  multiline: { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 },
+  error: { marginTop: Spacing.xs, fontSize: 14 },
+  privacy: { textDecorationLine: 'underline', marginBottom: Spacing.sm },
+  button: { marginTop: Spacing.md, alignItems: 'center' },
+});

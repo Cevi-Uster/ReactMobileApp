@@ -1,32 +1,56 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
-export const COLOR_PRIMARY = '#6495ed'; //cornflowerblue
-export const COLOR_SECONDARY = '#d3d3d3';
-export const COLOR_HIGHLIGHT = 'navy'
 export const BORDER_RADIUS = 20;
 
+/** Abstände und Schriftgrössen. Schriften skalieren mit der Systemeinstellung (Dynamic Type). */
+export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24 } as const;
+export const Typography = {
+  title: { fontSize: 24, fontWeight: 'bold' },
+  heading: { fontSize: 17, fontWeight: '600' },
+  body: { fontSize: 16, lineHeight: 23 },
+  label: { fontSize: 16, fontWeight: '600' },
+  meta: { fontSize: 15, fontWeight: '600' },
+} as const;
 
-export const Colors = {
+export type ThemeColors = {
+  text: string;
+  subtle: string;
+  background: string;
+  card: string;
+  border: string;
+  inputBorder: string;
+  /** Tab-Tint, Spinner, Checkbox. */
+  primary: string;
+  /** Hintergrund für Buttons mit weisser Schrift (Kontrast ≥ 4.5:1). */
+  buttonBackground: string;
+  /** Datum und Hervorhebungen als Text. */
+  accent: string;
+  error: string;
+};
+
+const BUTTON_BLUE = '#2f6fdb';
+
+export const Colors: { light: ThemeColors; dark: ThemeColors } = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: '#000000',
+    subtle: '#555555',
+    background: '#ffffff',
+    card: '#ffffff',
+    border: '#d9d9d9',
+    inputBorder: '#8e8e93',
+    primary: BUTTON_BLUE,
+    buttonBackground: BUTTON_BLUE,
+    accent: '#0067c0',
+    error: '#c62828',
   },
   dark: {
-    text: '#ECEDEE',
+    text: '#ffffff',
+    subtle: '#aaaaaa',
     background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    card: '#1f2123',
+    border: '#333333',
+    inputBorder: '#6b6b70',
+    primary: '#6495ed',
+    buttonBackground: BUTTON_BLUE,
+    accent: '#4db3ff',
+    error: '#ef9a9a',
   },
 };

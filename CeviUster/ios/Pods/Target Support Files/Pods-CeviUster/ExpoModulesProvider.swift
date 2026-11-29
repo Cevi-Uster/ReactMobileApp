@@ -13,25 +13,19 @@ internal import EXConstants
 internal import ExpoFileSystem
 internal import ExpoFont
 internal import ExpoGlassEffect
-internal import ExpoHaptics
 internal import ExpoImage
 internal import ExpoKeepAwake
 internal import ExpoLinking
 internal import ExpoRouter
 internal import ExpoSplashScreen
 internal import ExpoStatusBar
-internal import ExpoSymbols
 internal import ExpoSystemUI
 internal import ExpoWebBrowser
 
 @objc(ExpoModulesProvider)
 internal class ExpoModulesProvider: ModulesProvider {
   public override var packages: [String: ExpoPackage] {
-    return [
-      "expo-haptics": ExpoPackage(
-        modules: [HapticsModule.self]
-      )
-    ]
+    return [:]
   }
 
   public override func getModuleClasses() -> [ExpoModuleTupleType] {
@@ -45,7 +39,6 @@ internal class ExpoModulesProvider: ModulesProvider {
       (module: FontLoaderModule.self, name: nil),
       (module: FontUtilsModule.self, name: nil),
       (module: GlassEffectModule.self, name: nil),
-      (module: HapticsModule.self, name: nil),
       (module: ImageModule.self, name: nil),
       (module: KeepAwakeModule.self, name: nil),
       (module: ExpoLinkingModule.self, name: nil),
@@ -54,7 +47,6 @@ internal class ExpoModulesProvider: ModulesProvider {
       (module: RouterToolbarModule.self, name: nil),
       (module: SplashScreenModule.self, name: nil),
       (module: StatusBarModule.self, name: nil),
-      (module: SymbolModule.self, name: nil),
       (module: ExpoSystemUIModule.self, name: nil),
       (module: WebBrowserModule.self, name: nil)
     ]

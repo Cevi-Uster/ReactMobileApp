@@ -41,7 +41,7 @@ jobs:
               - '.github/workflows/ci.yml'
 
   js:
-    name: Lint, typecheck
+    name: Lint, typecheck, test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -52,12 +52,9 @@ jobs:
           cache: yarn
           cache-dependency-path: CeviUster/yarn.lock
       - run: yarn install --frozen-lockfile --network-concurrency 1
-      # Existing lint (8) and tsc (16) errors on master: reported, not blocking yet.
-      # Remove continue-on-error once they are fixed.
       - run: yarn lint
-        continue-on-error: true
       - run: npx tsc --noEmit
-        continue-on-error: true
+      - run: yarn test
 
   android:
     name: Android debug build
@@ -121,10 +118,25 @@ jobs:
         with:
           xcode-version: latest-stable
       - run: yarn install --frozen-lockfile --network-concurrency 1
+      # DerivedData and Pods are cached: compiling React Native from source takes ~40 minutes.
+      # Paths must stay identical between runs, so DerivedData lives in a fixed folder.
+      - uses: actions/cache@v4
+        id: ios-cache
+        with:
+          path: |
+            CeviUster/ios/build
+            CeviUster/ios/Pods
+          key: ios-build-${{ runner.os }}-${{ hashFiles('CeviUster/ios/Podfile.lock', 'CeviUster/yarn.lock') }}
+          restore-keys: |
+            ios-build-${{ runner.os }}-
       # Prebuilt React-Core lacks its module map, so build React Native from source.
-      # Pods/ is committed only partly (no headers/support files); start clean.
-      - run: rm -rf Pods && pod install
+      # Never switch to the prebuilt binaries: the app does not build with them.
+      # Pods/ is committed only partly (no headers/support files); start clean on a cold cache.
+      - name: Install pods
         working-directory: CeviUster/ios
+        run: |
+          if [ -z "${{ steps.ios-cache.outputs.cache-matched-key }}" ]; then rm -rf Pods; fi
+          pod install
         env:
           RCT_USE_PREBUILT_RNCORE: '0'
           RCT_USE_RN_DEP: '0'
@@ -137,4 +149,5 @@ jobs:
             -configuration Debug \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO

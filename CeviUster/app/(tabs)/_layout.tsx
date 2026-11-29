@@ -1,30 +1,34 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Image, StyleSheet, useColorScheme } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const tintColor = Colors[colorScheme ?? 'light'].tint;
+  const tintColor = useThemeColors().primary;
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: tintColor,
+        // Die Tab-Leiste hat wenig Platz: Schrift skaliert nur bis 1.3x, sonst werden die Namen abgeschnitten.
+        tabBarLabel: ({ color, children }) => (
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3} style={{ color, fontSize: 11 }}>
+            {children}
+          </Text>
+        ),
         headerShown: true,
+        // Der Header hat eine feste Höhe: grosser Titel würde oben abgeschnitten.
+        headerTitleAllowFontScaling: false,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Willkommen',
-          tabBarIcon: ({ color }) => (
-            <Image
-              source={require('../../assets/images/Home_Icon.png')}
-              style={[styles.icon, { tintColor: color }]}
-            />
+          title: 'Start',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color as string} />
           ),
         }}
       />
@@ -37,7 +41,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'calendar' : 'calendar-outline'}
               size={24}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -51,7 +55,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'bonfire' : 'bonfire-outline'}
               size={24}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -64,7 +68,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'at' : 'at-outline'}
               size={24}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -74,22 +78,10 @@ export default function TabLayout() {
         options={{
           title: 'Datenschutz',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'shield' : 'shield-outline'}
-              size={24}
-              color={color}
-            />
+            <Ionicons name={focused ? 'shield' : 'shield-outline'} size={24} color={color as string} />
           ),
         }}
       />
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    width: 24,
-    height: 24,
-    resizeMode: 'contain',
-  },
-});
