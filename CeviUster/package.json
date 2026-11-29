@@ -52,6 +52,6 @@
     "body-parser": "2.4.0",
     "launch-editor": "2.14.2",
     "compression": "1.8.2",
-    "joi": "17.13.8"
+    "joi": "17.13.9"
   }
 }
