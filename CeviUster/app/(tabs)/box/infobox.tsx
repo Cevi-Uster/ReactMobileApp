@@ -44,7 +44,7 @@ export default function InfoBox() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[Typography.title, { color: colors.text }]}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={[Typography.title, { color: colors.text }]}>
         {info.stufe}
       </Text>
       {info.aktuell ? (

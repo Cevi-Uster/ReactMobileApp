@@ -76,7 +76,7 @@ export default function AgendaEntryScreen() {
         handleCalendarSelected={saveEvent}
         label="Kalender wählen"
       />
-      <Text accessibilityRole="header" style={[Typography.title, { color: colors.text }]}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={[Typography.title, { color: colors.text }]}>
         {decode(event.title)}
       </Text>
       <Text style={[Typography.meta, styles.date, { color: colors.accent }]}>{formatEventDateTime(event)}</Text>

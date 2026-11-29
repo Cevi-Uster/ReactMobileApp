@@ -110,7 +110,7 @@ function DropOutForm({ stufe, destinationEmail }: { stufe?: string; destinationE
 
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[Typography.title, { color: colors.text }]}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={[Typography.title, { color: colors.text }]}>
         Abmeldung
       </Text>
       <Text style={[Typography.body, styles.intro, { color: colors.subtle }]}>
