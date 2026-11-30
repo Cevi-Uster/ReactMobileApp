@@ -1,7 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BORDER_RADIUS } from '@/constants/Colors';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 
 type Props = {
@@ -29,11 +28,11 @@ export default function PrimaryButton({ title, onPress, icon, disabled = false, 
     >
       <View style={styles.content}>
         {loading ? (
-          <ActivityIndicator color="white" />
+          <ActivityIndicator color={colors.buttonText} />
         ) : (
           <>
-            {icon ? <Ionicons name={icon} size={20} color="white" style={styles.icon} /> : null}
-            <Text style={styles.title}>{title}</Text>
+            {icon ? <Ionicons name={icon} size={20} color={colors.buttonText} style={styles.icon} /> : null}
+            <Text style={[styles.title, { color: colors.buttonText }]}>{title}</Text>
           </>
         )}
       </View>
@@ -46,13 +45,20 @@ const styles = StyleSheet.create({
     minWidth: 140,
     minHeight: 50,
     paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: BORDER_RADIUS,
+    paddingHorizontal: 28,
+    borderRadius: 999,
+    // Kapsel mit feinem Lichtrand und weichem Schatten statt flacher Fläche.
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: 'rgba(255,255,255,0.28)',
+    ...Platform.select({
+      ios: { shadowColor: '#001a40', shadowOpacity: 0.28, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+      android: { elevation: 3 },
+    }),
     justifyContent: 'center',
     alignItems: 'center',
   },
   dimmed: { opacity: 0.6 },
   content: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   icon: { marginRight: 8 },
-  title: { color: 'white', fontSize: 16, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
+  title: { fontSize: 16, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
 });

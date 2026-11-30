@@ -20,7 +20,7 @@ export default function AppWebView({ uri }: { uri: string }) {
         Linking.openURL(request.url).catch(() => {});
         return false;
       }}
-      renderLoading={() => <LoadingView />}
+      renderLoading={() => <LoadingView light />}
       renderError={() => <ErrorView onRetry={() => ref.current?.reload()} />}
     />
   );
