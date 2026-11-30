@@ -1,1 +1,0 @@
-../../../../../node_modules/expo-constants/ios/EXConstantsObjC/include/EXConstants/EXConstantsService.h
