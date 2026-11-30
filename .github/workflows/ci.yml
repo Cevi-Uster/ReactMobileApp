@@ -131,7 +131,7 @@ jobs:
             ios-build-${{ runner.os }}-
       # Prebuilt React-Core lacks its module map, so build React Native from source.
       # Never switch to the prebuilt binaries: the app does not build with them.
-      # Pods/ is committed only partly (no headers/support files); start clean on a cold cache.
+      # Pods/ is not committed; start clean on a cold cache.
       - name: Install pods
         working-directory: CeviUster/ios
         run: |

@@ -53,5 +53,5 @@ No CSS-in-JS library. Uses `StyleSheet.create` with explicit `lightStyles`/`dark
 Both iOS and Android run React Native's New Architecture (Fabric/JSI) with Hermes. `reactCompiler: true` and `typedRoutes: true` are enabled in `app.json`.
 
 ## Notable issues
-- Nach Entfernen von `react-native-elements`, `react-native-vector-icons`, `expo-haptics`, `expo-symbols`: `pod install` in `CeviUster/ios/` ausführen (Pods sind eingecheckt).
+- Nach Entfernen von `react-native-elements`, `react-native-vector-icons`, `expo-haptics`, `expo-symbols`: `pod install` in `CeviUster/ios/` ausführen. `ios/Pods/` ist nicht im Repo; nach dem Klonen immer `pod install` (das Podfile erzwingt den Source-Build).
 - Tests: `yarn test` (node:test, nur `utils/`).
