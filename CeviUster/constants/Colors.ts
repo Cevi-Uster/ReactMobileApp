@@ -17,16 +17,17 @@ export type ThemeColors = {
   card: string;
   border: string;
   inputBorder: string;
-  /** Tab-Tint, Spinner, Checkbox. */
+  /** Tab-Tint, Zurück-Button, Spinner, Checkbox. */
   primary: string;
-  /** Hintergrund für Buttons mit weisser Schrift (Kontrast ≥ 4.5:1). */
+  /** Button-Hintergrund und Schrift darauf (Kontrast ≥ 4.5:1). */
   buttonBackground: string;
+  buttonText: string;
   /** Datum und Hervorhebungen als Text. */
   accent: string;
   error: string;
 };
 
-const BUTTON_BLUE = '#2f6fdb';
+const CEVI_BLUE = '#003d8f';
 
 export const Colors: { light: ThemeColors; dark: ThemeColors } = {
   light: {
@@ -36,8 +37,9 @@ export const Colors: { light: ThemeColors; dark: ThemeColors } = {
     card: '#ffffff',
     border: '#d9d9d9',
     inputBorder: '#8e8e93',
-    primary: BUTTON_BLUE,
-    buttonBackground: BUTTON_BLUE,
+    primary: CEVI_BLUE,
+    buttonBackground: CEVI_BLUE,
+    buttonText: '#ffffff',
     accent: '#0067c0',
     error: '#c62828',
   },
@@ -48,8 +50,9 @@ export const Colors: { light: ThemeColors; dark: ThemeColors } = {
     card: '#1f2123',
     border: '#333333',
     inputBorder: '#6b6b70',
-    primary: '#6495ed',
-    buttonBackground: BUTTON_BLUE,
+    primary: '#ffffff',
+    buttonBackground: '#ffffff',
+    buttonText: CEVI_BLUE,
     accent: '#4db3ff',
     error: '#ef9a9a',
   },

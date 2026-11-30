@@ -1,10 +1,13 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Colors } from '@/constants/Colors';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import PrimaryButton from './PrimaryButton';
 
-export function LoadingView() {
-  const colors = useThemeColors();
+/** `light`: feste helle Farben, z. B. über der immer weissen WebView. */
+export function LoadingView({ light = false }: { light?: boolean }) {
+  const themeColors = useThemeColors();
+  const colors = light ? Colors.light : themeColors;
   return (
     <View style={[styles.center, { backgroundColor: colors.background }]}>
       <ActivityIndicator size="large" color={colors.primary} accessibilityLabel="Lädt" />
