@@ -3,7 +3,7 @@ import React
 import ReactAppDependencyProvider
 
 @UIApplicationMain
-class AppDelegate: ExpoAppDelegate {
+class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {
   var window: UIWindow?
 
   var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
@@ -20,13 +20,7 @@ class AppDelegate: ExpoAppDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-#if os(iOS) || os(tvOS)
-    window = UIWindow(frame: UIScreen.main.bounds)
-    factory.startReactNative(
-      withModuleName: "main",
-      in: window,
-      launchOptions: launchOptions)
-#endif
+    // Fenster und startReactNative übernimmt der SceneDelegate (UIScene Pflicht ab iOS 27 SDK).
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -67,3 +61,6 @@ class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {
 #endif
   }
 }
+
+// Scene-Lifecycle: erstellt das Fenster und startet React Native.
+class SceneDelegate: ExpoAppSceneDelegate {}
