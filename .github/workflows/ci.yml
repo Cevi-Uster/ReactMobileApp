@@ -105,7 +105,7 @@ jobs:
     name: iOS simulator build
     needs: changes
     if: github.event_name == 'push' || needs.changes.outputs.ios == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -116,7 +116,7 @@ jobs:
           cache-dependency-path: CeviUster/yarn.lock
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '27.2'
       - run: yarn install --frozen-lockfile --network-concurrency 1
       # DerivedData and Pods are cached: compiling React Native from source takes ~40 minutes.
       # Paths must stay identical between runs, so DerivedData lives in a fixed folder.
